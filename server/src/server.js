@@ -5,7 +5,11 @@ import { connectToDatabase } from "./config/database.js";
 const port = Number(process.env.PORT) || 5000;
 const app = createApp();
 
-app.listen(port, () => {
+app.listen(port, (error) => {
+  if (error) {
+    console.error(`Server could not start on port ${port}: ${error.message}`);
+    process.exit(1);
+  }
   console.log(`Junto server listening on port ${port}`);
 });
 
