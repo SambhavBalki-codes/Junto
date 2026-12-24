@@ -80,7 +80,6 @@ export const COMMUNITIES = [
                 { id: "minimal", label: "Quiet & minimal", votes: 5 },
               ],
             },
-            reactions: ["🗳️ 25"],
           },
           {
             id: "pixel-wrap",

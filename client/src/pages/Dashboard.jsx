@@ -1,5 +1,5 @@
 import { Hash, Menu, Users } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import CommunityRail from "../components/CommunityRail.jsx";
 import MemberList from "../components/MemberList.jsx";
@@ -16,6 +16,22 @@ function createInitialMessages() {
     COMMUNITIES.flatMap((community) =>
       community.channels.map((channel) => [channel.id, channel.messages]),
     ),
+  );
+}
+
+function getDayLabel(message) {
+  return message.time === "Yesterday" ? "Yesterday" : "Today";
+}
+
+function DateDivider({ label }) {
+  return (
+    <div className="my-3 flex items-center gap-3 px-4 sm:px-6">
+      <span className="h-px flex-1 bg-line" />
+      <span className="text-[11px] font-medium uppercase tracking-wide text-muted">
+        {label}
+      </span>
+      <span className="h-px flex-1 bg-line" />
+    </div>
   );
 }
 
@@ -169,22 +185,23 @@ export default function Dashboard() {
           ref={messagesContainerRef}
           role="log"
         >
-          <div className="mb-5 flex items-center gap-3 px-4 sm:px-6">
-            <span className="h-px flex-1 bg-line" />
-            <span className="text-[11px] font-medium uppercase tracking-wide text-muted">
-              Today
-            </span>
-            <span className="h-px flex-1 bg-line" />
-          </div>
           {channelMessages.length ? (
-            channelMessages.map((message) => (
-              <MessageItem
-                key={message.id}
-                message={message}
-                onVote={vote}
-                selectedOptionId={votes[message.poll?.id]}
-              />
-            ))
+            channelMessages.map((message, index) => {
+              const label = getDayLabel(message);
+              const previous = channelMessages[index - 1];
+              const showDivider = !previous || getDayLabel(previous) !== label;
+
+              return (
+                <Fragment key={message.id}>
+                  {showDivider && <DateDivider label={label} />}
+                  <MessageItem
+                    message={message}
+                    onVote={vote}
+                    selectedOptionId={votes[message.poll?.id]}
+                  />
+                </Fragment>
+              );
+            })
           ) : (
             <div className="mx-auto mt-12 max-w-sm px-6 text-center">
               <div className="mx-auto mb-4 grid size-12 place-items-center rounded-2xl bg-card text-teal">
@@ -199,7 +216,11 @@ export default function Dashboard() {
           )}
         </section>
 
-        <MessageInput channelName={channel.name} onSend={sendMessage} />
+        <MessageInput
+          channelName={channel.name}
+          key={channel.id}
+          onSend={sendMessage}
+        />
       </main>
 
       <MemberList isOpen={activeDrawer === "members"} members={community.members} />
