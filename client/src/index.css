@@ -34,3 +34,31 @@ button,
 a {
   -webkit-tap-highlight-color: transparent;
 }
+
+:focus-visible {
+  outline-color: #788bfa;
+}
+
+* {
+  scrollbar-color: #43516b #20283b;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #20283b;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 1px solid #20283b;
+  border-radius: 9999px;
+  background: #43516b;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #5b6b88;
+}
